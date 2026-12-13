@@ -28,18 +28,15 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 .m-cnt{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:380px}
 .my-sec{margin-top:22px;padding-top:15px;border-top:2px solid #eee}
 .loader{text-align:center;padding:40px 10px}
-.spin{width:38px;height:38px;border:4px solid #e0e0e0;border-top-color:#27ae60;border-radius:50%;animation:sp 0.8s linear infinite;margin:0 auto 14px}
+.spin{width:38px;height:38px;border:4px solid #e0e0e0;border-top-color:#27ae60;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .maint-screen{text-align:center;padding:25px 10px;background:#fff8e1;border-radius:12px;border:1px solid #ffe082;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="box">
-  <div id="s0" class="loader">
-    <div class="spin"></div>
-    <div style="color:#555;font-weight:600">Загрузка сервиса...</div>
-  </div>
-    <div id="s1" class="hidden">
+  <div id="s0" class="loader"><div class="spin"></div><div style="color:#555;font-weight:600">Загрузка сервиса...</div></div>
+  <div id="s1" class="hidden">
     <h2>Вход в приложение</h2>
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
@@ -48,11 +45,7 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
   </div>
   <div id="s2" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
-    <div id="m-block" class="maint-screen hidden">
-      <div style="font-size:36px;margin-bottom:8px">🔧</div>
-      <h3 style="margin:0 0 8px 0;color:#e65100">Идут технические работы</h3>
-      <p style="margin:0;font-size:14px;color:#555">Дима обновляет сервис. Приём заказов временно приостановлен, загляните чуть позже!</p>
-    </div>
+    <div id="m-block" class="maint-screen hidden"><div style="font-size:36px;margin-bottom:8px">🔧</div><h3 style="margin:0 0 8px 0;color:#e65100">Идут технические работы</h3><p style="margin:0;font-size:14px;color:#555">Дима обновляет сервис. Приём заказов временно приостановлен!</p></div>
     <div id="c-main">
       <h2>Выбор комнат (20 ₽)</h2>
       <div id="rm">
@@ -64,18 +57,12 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
         <label class="room"><span><input type="checkbox" value="Коридор" onchange="calc()"> Коридор</span><b>20 ₽</b></label>
       </div>
       <textarea id="comm" placeholder="Комментарий к заказу (необязательно)"></textarea>
-      <div style="display:flex;gap:8px;margin:8px 0">
-        <input type="text" id="pc" placeholder="Промокод" style="margin:0">
-        <button onclick="promo()" style="width:auto;padding:0 18px;background:#2980b9">ОК</button>
-      </div>
+      <div style="display:flex;gap:8px;margin:8px 0"><input type="text" id="pc" placeholder="Промокод" style="margin:0"><button onclick="promo()" style="width:auto;padding:0 18px;background:#2980b9">ОК</button></div>
       <div id="pm" style="font-size:13px;margin-bottom:8px;font-weight:600"></div>
       <div style="font-size:19px;font-weight:700;margin:12px 0;display:flex;justify-content:space-between"><span>Итого:</span><span id="tot">0 ₽</span></div>
       <button id="bs" onclick="send()">Заказать приборку</button>
       <div class="n-box" style="margin-top:15px"><span>Канал пушей: <b id="p-top"></b></span><button class="btn-p" onclick="reqN(1,true)">Пуши</button></div>
-      <div class="my-sec">
-        <h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Активные заказы</h3>
-        <div id="my-ord" style="font-size:14px;color:#666">Загрузка...</div>
-      </div>
+      <div class="my-sec"><h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Активные заказы</h3><div id="my-ord" style="font-size:14px;color:#666">Загрузка...</div></div>
     </div>
   </div>
   <div id="s3" class="hidden">
@@ -96,75 +83,39 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
   </div>
 </div>
 <script>
-const ADMIN_TOPIC="dima_priborka_999",PARENT_TOPIC="roditeli_priborka_999";
-const NTFY_URL="https://ntfy"+".sh/";
+const ADMIN_TOPIC="dima_priborka_999",PARENT_TOPIC="roditeli_priborka_999",NTFY_URL="https://ntfy"+".sh/";
 const BASE="https://cleaning-app-862cf-default-rtdb"+".europe-west1.firebasedatabase.app";
 const DB=BASE+"/orders",USED=BASE+"/used_promos",USERS=BASE+"/users",MAINT=BASE+"/maintenance";
 let pType="",user="",ids=new Set(),first=true,isMaint=false;
 
-function finishLoad(){
-  document.getElementById('s0').classList.add('hidden');
-  const saved=localStorage.getItem('clean_user');
-  if(saved){saved==='__ADMIN__'?openAdmin():openClient(saved)}
-  else{document.getElementById('s1').classList.remove('hidden')}
-}
+function finishLoad(){document.getElementById('s0').classList.add('hidden');const s=localStorage.getItem('clean_user');if(s){s==='__ADMIN__'?openAdmin():openClient(s)}else{document.getElementById('s1').classList.remove('hidden')}}
 window.onload=()=>{setTimeout(finishLoad,700);checkMaint()};
-
-async function checkMaint(){
-  try{const r=await fetch(MAINT+'.json'),v=await r.json();isMaint=!!v;updateMaintUI()}catch(e){}
-}
+async function checkMaint(){try{const r=await fetch(MAINT+'.json'),v=await r.json();isMaint=!!v;updateMaintUI()}catch(e){}}
 function updateMaintUI(){
   const st=document.getElementById('m-stat'),btn=document.getElementById('m-btn');
-  if(st&&btn){
-    st.innerHTML=isMaint?'🔧 Тех. работы: <b>ВКЛЮЧЕНЫ</b>':'✅ Тех. работы: <b>выключены</b>';
-    btn.textContent=isMaint?'Выключить':'Включить';
-    btn.style.background=isMaint?'#27ae60':'#f57c00';
-  }
+  if(st&&btn){st.innerHTML=isMaint?'🔧 Тех. работы: <b>ВКЛЮЧЕНЫ</b>':'✅ Тех. работы: <b>выключены</b>';btn.textContent=isMaint?'Выключить':'Включить';btn.style.background=isMaint?'#27ae60':'#f57c00'}
   const mb=document.getElementById('m-block'),cm=document.getElementById('c-main');
   if(mb&&cm){mb.classList.toggle('hidden',!isMaint);cm.classList.toggle('hidden',isMaint)}
 }
-async function toggleMaint(){
-  const btn=document.getElementById('m-btn');btn.disabled=true;
-  try{await fetch(MAINT+'.json',{method:'PUT',body:JSON.stringify(!isMaint)});isMaint=!isMaint;updateMaintUI()}catch(e){alert('Ошибка сети')}
-  btn.disabled=false;
-}
+async function toggleMaint(){const b=document.getElementById('m-btn');b.disabled=true;try{await fetch(MAINT+'.json',{method:'PUT',body:JSON.stringify(!isMaint)});isMaint=!isMaint;updateMaintUI()}catch(e){alert('Ошибка сети')}b.disabled=false}
 function tLog(s){document.getElementById('l-mod').classList.toggle('hidden',!s)}
 function chk(){const v=document.getElementById('un').value.trim().toLowerCase();document.getElementById('up').classList.toggle('hidden',v!=='дима'&&v!=='dima')}
 function login(){
-  const n=document.getElementById('un').value.trim(),p=document.getElementById('up').value;
-  if(!n)return alert('Введите имя!');
-  if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){
-    if(p!=='DIMAPOP')return alert('Неверный пароль!');
-    localStorage.setItem('clean_user','__ADMIN__');openAdmin();
-  }else{localStorage.setItem('clean_user',n);regUser(n);openClient(n)}
+  const n=document.getElementById('un').value.trim(),p=document.getElementById('up').value;if(!n)return alert('Введите имя!');
+  if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){if(p!=='DIMAPOP')return alert('Неверный пароль!');localStorage.setItem('clean_user','__ADMIN__');openAdmin()}
+  else{localStorage.setItem('clean_user',n);regUser(n);openClient(n)}
 }
-function regUser(n){
-  const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');
-  fetch(`${USERS}/${k}.json`,{method:'PUT',body:JSON.stringify({name:n,last:Date.now()})}).catch(()=>{});
-}
-function openAdmin(){
-  document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');
-  reqN(0,false);load();loadUsers();checkMaint();setInterval(()=>{load();loadUsers()},4000);
-}
-function openClient(n){
-  user=n;regUser(n);document.getElementById('cn').textContent=user;document.getElementById('p-top').textContent=PARENT_TOPIC;
-  document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');
-  updateMaintUI();reqN(0,true);loadMyOrders();setInterval(()=>{loadMyOrders();checkMaint()},4000);
-}
+function regUser(n){const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');fetch(`${USERS}/${k}.json`,{method:'PUT',body:JSON.stringify({name:n,last:Date.now()})}).catch(()=>{})}
+function openAdmin(){document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');reqN(0,false);load();loadUsers();checkMaint();setInterval(()=>{load();loadUsers()},4000)}
+function openClient(n){user=n;regUser(n);document.getElementById('cn').textContent=user;document.getElementById('p-top').textContent=PARENT_TOPIC;document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');updateMaintUI();reqN(0,true);loadMyOrders();setInterval(()=>{loadMyOrders();checkMaint()},4000)}
 function logout(){localStorage.removeItem('clean_user');location.reload()}
 function reqN(m,isP){
   const top=isP?PARENT_TOPIC:ADMIN_TOPIC,t=document.getElementById('nb');
   if(!("Notification"in window)){if(t&&!isP)t.textContent="Канал ntfy: "+top;if(m)alert("Канал ntfy: "+top);return}
   if(Notification.permission==="granted"){if(t&&!isP)t.textContent="✔ Пуши ("+top+")";if(m)alert("Уведомления включены! Канал: "+top);return}
-  Notification.requestPermission().then(r=>{
-    if(r==="granted"){if(t&&!isP)t.textContent="✔ Пуши ("+top+")";if(navigator.vibrate)navigator.vibrate(200)}
-    else{if(t&&!isP)t.textContent="Канал ntfy: "+top;if(m)alert("Подпишитесь на канал "+top+" в приложении ntfy.")}
-  });
+  Notification.requestPermission().then(r=>{if(r==="granted"){if(t&&!isP)t.textContent="✔ Пуши ("+top+")";if(navigator.vibrate)navigator.vibrate(200)}else{if(t&&!isP)t.textContent="Канал ntfy: "+top;if(m)alert("Подпишитесь на канал "+top+" в приложении ntfy.")}});
 }
-function pushN(title,body){
-  if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body:body});
-  if(navigator.vibrate)navigator.vibrate([250,100,250]);
-}
+function pushN(title,body){if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body:body});if(navigator.vibrate)navigator.vibrate([250,100,250])}
 async function promo(){
   const c=document.getElementById('pc').value.trim().toLowerCase(),m=document.getElementById('pm');
   if(c!=='new'&&c!=='seckrest'){pType='';m.style.color='#e74c3c';m.textContent='Неверный код';calc();return}
@@ -174,79 +125,49 @@ async function promo(){
   try{const r=await fetch(`${USED}/${uKey}.json`),val=await r.json();if(val){localStorage.setItem('promo_'+uKey,'1');pType='';m.style.color='#e74c3c';m.textContent='Промокод уже использован!';calc();return}}catch(e){}
   pType=c==='new'?'new':'sec';m.style.color='#27ae60';m.textContent=pType==='new'?'Скидка 90% активна!':'Скидка 10 ₽ активна!';calc();
 }
-function calc(){
-  let s=document.querySelectorAll('#rm input:checked').length*20;
-  if(pType==='new')s=Math.round(s*0.1*100)/100;else if(pType==='sec')s=Math.max(0,s-10);
-  document.getElementById('tot').textContent=s+' ₽';
-}
+function calc(){let s=document.querySelectorAll('#rm input:checked').length*20;if(pType==='new')s=Math.round(s*0.1*100)/100;else if(pType==='sec')s=Math.max(0,s-10);document.getElementById('tot').textContent=s+' ₽'}
 async function send(){
-  const ch=document.querySelectorAll('#rm input:checked');
-  if(!ch.length)return alert('Выберите комнаты!');
+  const ch=document.querySelectorAll('#rm input:checked');if(!ch.length)return alert('Выберите комнаты!');
   const b=document.getElementById('bs');b.disabled=true;b.textContent='Отправка...';
-  const pLabel=pType==='new'?'New -90%':(pType==='sec'?'Seckrest -10₽':'');
-  const roomsStr=Array.from(ch).map(x=>x.value).join(', '),commStr=document.getElementById('comm').value.trim(),totStr=document.getElementById('tot').textContent;
+  const pLabel=pType==='new'?'New -90%':(pType==='sec'?'Seckrest -10₽':''),roomsStr=Array.from(ch).map(x=>x.value).join(', '),commStr=document.getElementById('comm').value.trim(),totStr=document.getElementById('tot').textContent;
   const data={customer:user,rooms:roomsStr,comment:commStr,total:totStr,promoName:pLabel,status:'new',time:Date.now(),date:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
   try{
-    const r=await fetch(DB+'.json',{method:'POST',body:JSON.stringify(data)});
-    if(!r.ok)throw new Error();
+    const r=await fetch(DB+'.json',{method:'POST',body:JSON.stringify(data)});if(!r.ok)throw new Error();
     if(pType){const code=pType==='new'?'new':'seckrest',uKey=user.toLowerCase().replace(/[.#$\[\]]/g,'_')+'_'+code;localStorage.setItem('promo_'+uKey,'1');await fetch(`${USED}/${uKey}.json`,{method:'PUT',body:'true'})}
-    if(ADMIN_TOPIC){
-      const msg=`От: ${user}\nКомнаты: ${roomsStr}\nСумма: ${totStr}${commStr?'\nКомментарий: '+commStr:''}`;
-      fetch(NTFY_URL+ADMIN_TOPIC,{method:'POST',headers:{'Title':'Noviy zakaz na priborku!'},body:msg}).catch(()=>{});
-    }
+    if(ADMIN_TOPIC){const msg=`От: ${user}\nКомнаты: ${roomsStr}\nСумма: ${totStr}${commStr?'\nКомментарий: '+commStr:''}`;fetch(NTFY_URL+ADMIN_TOPIC,{method:'POST',headers:{'Title':'Noviy zakaz na priborku!'},body:msg}).catch(()=>{})}
     alert('Заказ отправлен Диме!');ch.forEach(x=>x.checked=false);document.getElementById('comm').value='';document.getElementById('pc').value='';document.getElementById('pm').textContent='';pType='';calc();loadMyOrders();
   }catch(e){alert('Ошибка соединения!')}
   b.disabled=false;b.textContent='Заказать приборку';
 }
-async function loadUsers(){
-  try{
-    const r=await fetch(USERS+'.json'),d=await r.json(),el=document.getElementById('u-stat');
-    if(!d){el.textContent='Зарегистрировано: 0 чел.';return}
-    const names=Object.values(d).map(u=>u.name);
-    el.innerHTML=`👥 Зарегистрировано: <b>${names.length}</b> чел. (${names.join(', ')})`;
-  }catch(e){}
-}
+async function loadUsers(){try{const r=await fetch(USERS+'.json'),d=await r.json(),el=document.getElementById('u-stat');if(!d){el.textContent='Зарегистрировано: 0 чел.';return}const names=Object.values(d).map(u=>u.name);el.innerHTML=`👥 Зарегистрировано: <b>${names.length}</b> чел. (${names.join(', ')})`}catch(e){}}
 async function loadMyOrders(){
   try{
-    const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');
-    box.innerHTML='';
+    const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');box.innerHTML='';
     if(!d){box.textContent='Нет активных заказов';return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).filter(o=>(o.customer||'').toLowerCase()===user.toLowerCase()).sort((a,b)=>b.time-a.time);
     if(!arr.length){box.textContent='Нет активных заказов';return}
-    arr.forEach(o=>{
-      const card=document.createElement('div');card.className='card';
-      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#e67e22">⏳ Ждет уборки</div>`;
-      box.appendChild(card);
-    });
+    arr.forEach(o=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#e67e22">⏳ Ждет уборки</div>`;box.appendChild(c)});
   }catch(e){}
 }
 async function load(){
   try{
-    const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('ord');
-    box.innerHTML='';
+    const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('ord');box.innerHTML='';
     if(!d){box.textContent='Заказов пока нет';first=false;return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).sort((a,b)=>b.time-a.time);
     arr.forEach(o=>{
       if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN("Новый заказ!",`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`)}
-      const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':'');
-      const card=document.createElement('div');card.className='card';
-      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
-      if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;card.appendChild(cm)}
-      const act=document.createElement('div');
-      const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
-      const b2=document.createElement('button');b2.className='btn-s del';b2.textContent='Удалить';b2.onclick=()=>del(o.id);act.appendChild(b2);
-      card.appendChild(act);box.appendChild(card);
+      const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':''),c=document.createElement('div');c.className='card';
+      c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
+      if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;c.appendChild(cm)}
+      const act=document.createElement('div'),b1=document.createElement('button'),b2=document.createElement('button');
+      b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
+      b2.className='btn-s del';b2.textContent='Удалить';b2.onclick=()=>del(o.id);act.appendChild(b2);
+      c.appendChild(act);box.appendChild(c);
     });
     first=false;
   }catch(e){}
 }
-async function done(id,o){
-  if(PARENT_TOPIC&&o){
-    const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;
-    await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
-  }
-  await fetch(`${DB}/${id}.json`,{method:'DELETE'});load();
-}
+async function done(id,o){if(PARENT_TOPIC&&o){const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{})}await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}
 async function del(id){if(confirm('Удалить без уведомления?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
 </script>
 </body>
