@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Приборка v1.6</title>
+<title>Приборка v1.8</title>
 <style>
 body{font-family:sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center}
 .box{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.08);width:100%;max-width:440px}
@@ -15,15 +15,17 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 .room input{width:18px;height:18px;margin-right:10px}
 .hidden{display:none!important}
 .card{border:1px solid #e0e0e0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fafafa}
-.done{opacity:.6;background:#e8f8f5;border-color:#a3e4d7}
+.done{background:#e8f8f5;border-color:#a3e4d7}
 .btn-s{width:auto;padding:7px 12px;font-size:13px;margin-top:8px;border-radius:8px}
 .del{background:#e74c3c;margin-left:5px}
-.n-box{background:#e8f4fd;color:#1565c0;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.n-box{background:#e8f4fd;color:#1565c0;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.u-box{background:#f3e5f5;color:#6a1b9a;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px}
 .btn-p{background:#1976d2;width:auto;padding:7px 10px;font-size:12px;border-radius:8px}
 .c-tag{background:#fff3cd;color:#856404;padding:6px 8px;border-radius:6px;font-size:13px;margin-top:6px;border-left:3px solid #ffc107}
 .v-lnk{display:block;text-align:center;margin-top:14px;color:#65676b;font-size:13px;text-decoration:underline;cursor:pointer}
 .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center;padding:15px;box-sizing:border-box;z-index:99}
 .m-cnt{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:380px}
+.my-sec{margin-top:22px;padding-top:15px;border-top:2px solid #eee}
 </style>
 </head>
 <body>
@@ -33,7 +35,7 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
-    <span class="v-lnk" onclick="tLog(1)">Версия 1.6 • Журнал обновлений</span>
+    <span class="v-lnk" onclick="tLog(1)">Версия 1.8 • Журнал обновлений</span>
   </div>
   <div id="s2" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
@@ -54,27 +56,35 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <div id="pm" style="font-size:13px;margin-bottom:8px;font-weight:600"></div>
     <div style="font-size:19px;font-weight:700;margin:12px 0;display:flex;justify-content:space-between"><span>Итого:</span><span id="tot">0 ₽</span></div>
     <button id="bs" onclick="send()">Заказать приборку</button>
+    <div class="n-box" style="margin-top:15px"><span>Канал пушей: <b id="p-top"></b></span><button class="btn-p" onclick="reqN(1,true)">Пуши</button></div>
+    <div class="my-sec">
+      <h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Мои заказы</h3>
+      <div id="my-ord" style="font-size:14px;color:#666">Загрузка...</div>
+    </div>
   </div>
   <div id="s3" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Заказы (Дима)</b><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
-    <div class="n-box"><span id="nb">Проверка разрешений...</span><button class="btn-p" onclick="reqN(1)">Разрешить</button></div>
+    <div class="u-box" id="u-stat">Пользователей: подсчет...</div>
+    <div class="n-box"><span id="nb">Проверка разрешений...</span><button class="btn-p" onclick="reqN(1,false)">Разрешить</button></div>
     <div id="ord">Загрузка...</div>
   </div>
 </div>
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3 style="margin-top:0">Журнал обновлений</h3>
-    <p style="font-size:14px"><b>v1.6:</b> Фоновые пуш-уведомления через ntfy (без Telegram), автосохранение входа.</p>
-    <p style="font-size:14px"><b>v1.4:</b> Одноразовые промокоды New (-90%) и Seckrest (-10 ₽).</p>
-    <p style="font-size:14px"><b>v1.2:</b> Комментарии к заказу, журнал обновлений, разрешения.</p>
+    <p style="font-size:14px"><b>v1.8:</b> Push-сообщения родителям через группу ntfy о выполнении заказа, убран резкий писк.</p>
+    <p style="font-size:14px"><b>v1.7:</b> Счётчик пользователей в админке и статус выполнения для родителей.</p>
+    <p style="font-size:14px"><b>v1.6:</b> Фоновые пуш-уведомления через ntfy и автосохранение входа.</p>
     <button onclick="tLog(0)" style="background:#65676b">Закрыть</button>
   </div>
 </div>
 <script>
-const TOPIC="dima_priborka_999";
+const ADMIN_TOPIC="dima_priborka_999";
+const PARENT_TOPIC="roditeli_priborka_999";
+const NTFY_URL="https://ntfy"+".sh/";
 const BASE="https://cleaning-app-862cf-default-rtdb"+".europe-west1.firebasedatabase.app";
-const DB=BASE+"/orders",USED=BASE+"/used_promos";
-let pType="",user="",ids=new Set(),first=true;
+const DB=BASE+"/orders",USED=BASE+"/used_promos",USERS=BASE+"/users";
+let pType="",user="",ids=new Set(),doneIds=new Set(),first=true,firstClient=true;
 
 window.onload=()=>{
   const saved=localStorage.getItem('clean_user');
@@ -92,38 +102,37 @@ function login(){
     if(p!=='DIMAPOP')return alert('Неверный пароль!');
     localStorage.setItem('clean_user','__ADMIN__');openAdmin();
   }else{
-    localStorage.setItem('clean_user',n);openClient(n);
+    localStorage.setItem('clean_user',n);regUser(n);openClient(n);
   }
+}
+function regUser(n){
+  const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');
+  fetch(`${USERS}/${k}.json`,{method:'PUT',body:JSON.stringify({name:n,last:Date.now()})}).catch(()=>{});
 }
 function openAdmin(){
   document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');
-  reqN(0);load();setInterval(load,4000);
+  reqN(0,false);load();loadUsers();setInterval(()=>{load();loadUsers()},4000);
 }
 function openClient(n){
-  user=n;document.getElementById('cn').textContent=user;
+  user=n;regUser(n);document.getElementById('cn').textContent=user;
+  document.getElementById('p-top').textContent=PARENT_TOPIC;
   document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');
+  reqN(0,true);loadMyOrders();setInterval(loadMyOrders,4000);
 }
 function logout(){localStorage.removeItem('clean_user');location.reload()}
-function beep(){
-  try{
-    const ctx=new(window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),g=ctx.createGain();
-    osc.connect(g);g.connect(ctx.destination);osc.frequency.value=880;g.gain.value=0.3;
-    osc.start();setTimeout(()=>osc.stop(),400);
-  }catch(e){}
-}
-function reqN(m){
+function reqN(m,isParent){
+  const top=isParent?PARENT_TOPIC:ADMIN_TOPIC;
   const t=document.getElementById('nb');
-  if(!("Notification"in window)){t.textContent="Канал пушей: "+TOPIC;return}
-  if(Notification.permission==="granted"){t.textContent="✔ Звук и пуши ("+TOPIC+")";if(m){beep();alert("Звук и уведомления включены! Канал ntfy: "+TOPIC)}return}
+  if(!("Notification"in window)){if(t&&!isParent)t.textContent="Канал ntfy: "+top;if(m)alert("Подпишитесь на канал "+top+" в приложении ntfy");return}
+  if(Notification.permission==="granted"){if(t&&!isParent)t.textContent="✔ Пуши ("+top+")";if(m)alert("Уведомления включены! Канал ntfy: "+top);return}
   Notification.requestPermission().then(r=>{
-    if(r==="granted"){t.textContent="✔ Звук и пуши ("+TOPIC+")";beep();if(navigator.vibrate)navigator.vibrate(200)}
-    else{t.textContent="Канал ntfy: "+TOPIC;if(m)alert("Для фоновых уведомлений подпишитесь на канал "+TOPIC+" в приложении ntfy.")}
+    if(r==="granted"){if(t&&!isParent)t.textContent="✔ Пуши ("+top+")";if(navigator.vibrate)navigator.vibrate(200)}
+    else{if(t&&!isParent)t.textContent="Канал ntfy: "+top;if(m)alert("Для сообщений на телефон подпишитесь на канал "+top+" в приложении ntfy.")}
   });
 }
-function pushN(o){
-  beep();
-  if("Notification"in window&&Notification.permission==="granted")new Notification("Новый заказ!",{body:`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`});
-  if(navigator.vibrate)navigator.vibrate([300,100,300]);
+function pushN(title,body){
+  if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body:body});
+  if(navigator.vibrate)navigator.vibrate([250,100,250]);
 }
 async function promo(){
   const c=document.getElementById('pc').value.trim().toLowerCase(),m=document.getElementById('pm');
@@ -150,13 +159,41 @@ async function send(){
     const r=await fetch(DB+'.json',{method:'POST',body:JSON.stringify(data)});
     if(!r.ok)throw new Error();
     if(pType){const code=pType==='new'?'new':'seckrest',uKey=user.toLowerCase().replace(/[.#$\[\]]/g,'_')+'_'+code;localStorage.setItem('promo_'+uKey,'1');await fetch(`${USED}/${uKey}.json`,{method:'PUT',body:'true'})}
-    if(TOPIC){
+    if(ADMIN_TOPIC){
       const msg=`От: ${user}\nКомнаты: ${roomsStr}\nСумма: ${totStr}${commStr?'\nКомментарий: '+commStr:''}`;
-      fetch("https://ntfy.sh"+TOPIC,{method:'POST',headers:{'Title':'Noviy zakaz na priborku!'},body:msg}).catch(()=>{});
+      fetch(NTFY_URL+ADMIN_TOPIC,{method:'POST',headers:{'Title':'Noviy zakaz na priborku!'},body:msg}).catch(()=>{});
     }
-    alert('Заказ отправлен Диме!');ch.forEach(x=>x.checked=false);document.getElementById('comm').value='';document.getElementById('pc').value='';document.getElementById('pm').textContent='';pType='';calc();
+    alert('Заказ отправлен Диме!');ch.forEach(x=>x.checked=false);document.getElementById('comm').value='';document.getElementById('pc').value='';document.getElementById('pm').textContent='';pType='';calc();loadMyOrders();
   }catch(e){alert('Ошибка соединения!')}
   b.disabled=false;b.textContent='Заказать приборку';
+}
+async function loadUsers(){
+  try{
+    const r=await fetch(USERS+'.json'),d=await r.json(),el=document.getElementById('u-stat');
+    if(!d){el.textContent='Зарегистрировано: 0 чел.';return}
+    const names=Object.values(d).map(u=>u.name);
+    el.innerHTML=`👥 Зарегистрировано: <b>${names.length}</b> чел. (${names.join(', ')})`;
+  }catch(e){}
+}
+async function loadMyOrders(){
+  try{
+    const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');
+    box.innerHTML='';
+    if(!d){box.textContent='У вас пока нет заказов';firstClient=false;return}
+    const arr=Object.keys(d).map(k=>({id:k,...d[k]})).filter(o=>(o.customer||'').toLowerCase()===user.toLowerCase()).sort((a,b)=>b.time-a.time);
+    if(!arr.length){box.textContent='У вас пока нет заказов';firstClient=false;return}
+    arr.forEach(o=>{
+      if(o.status==='done'&&!doneIds.has(o.id)){
+        doneIds.add(o.id);
+        if(!firstClient)pushN("Заказ выполнен!","Дима убрал: "+o.rooms);
+      }
+      const card=document.createElement('div');
+      card.className='card'+(o.status==='done'?' done':'');
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:${o.status==='done'?'#27ae60':'#e67e22'}">${o.status==='done'?'✔ Заказ выполнен!':'⏳ Ждет уборки'}</div>`;
+      box.appendChild(card);
+    });
+    firstClient=false;
+  }catch(e){}
 }
 async function load(){
   try{
@@ -165,7 +202,7 @@ async function load(){
     if(!d){box.textContent='Заказов пока нет';first=false;return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).sort((a,b)=>b.time-a.time);
     arr.forEach(o=>{
-      if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN(o)}
+      if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN("Новый заказ!",`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`)}
       const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':'');
       const card=document.createElement('div');
       card.className='card'+(o.status==='done'?' done':'');
@@ -173,7 +210,7 @@ async function load(){
       if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;card.appendChild(cm)}
       const act=document.createElement('div');
       if(o.status!=='done'){
-        const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id);act.appendChild(b1);
+        const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
       }else{
         const sp=document.createElement('span');sp.style.cssText='color:#27ae60;font-weight:700;display:inline-block;margin-top:8px';sp.textContent='✔ Выполнено';act.appendChild(sp);
       }
@@ -183,7 +220,14 @@ async function load(){
     first=false;
   }catch(e){}
 }
-async function done(id){await fetch(`${DB}/${id}.json`,{method:'PATCH',body:JSON.stringify({status:'done'})});load()}
+async function done(id,o){
+  await fetch(`${DB}/${id}.json`,{method:'PATCH',body:JSON.stringify({status:'done'})});
+  if(PARENT_TOPIC && o){
+    const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;
+    fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
+  }
+  load();
+}
 async function del(id){if(confirm('Удалить?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
 </script>
 </body>
