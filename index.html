@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Приборка v1.4</title>
+<title>Приборка v1.6</title>
 <style>
 body{font-family:sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center}
 .box{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.08);width:100%;max-width:440px}
@@ -33,10 +33,10 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
-    <span class="v-lnk" onclick="tLog(1)">Версия 1.4 • Журнал обновлений</span>
+    <span class="v-lnk" onclick="tLog(1)">Версия 1.6 • Журнал обновлений</span>
   </div>
   <div id="s2" class="hidden">
-    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="location.reload()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
     <h2>Выбор комнат (20 ₽)</h2>
     <div id="rm">
       <label class="room"><span><input type="checkbox" value="Зал" onchange="calc()"> Зал</span><b>20 ₽</b></label>
@@ -56,7 +56,7 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <button id="bs" onclick="send()">Заказать приборку</button>
   </div>
   <div id="s3" class="hidden">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Заказы (Дима)</b><a href="#" onclick="location.reload()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Заказы (Дима)</b><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
     <div class="n-box"><span id="nb">Проверка разрешений...</span><button class="btn-p" onclick="reqN(1)">Разрешить</button></div>
     <div id="ord">Загрузка...</div>
   </div>
@@ -64,16 +64,25 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3 style="margin-top:0">Журнал обновлений</h3>
+    <p style="font-size:14px"><b>v1.6:</b> Фоновые пуш-уведомления через ntfy (без Telegram), автосохранение входа.</p>
     <p style="font-size:14px"><b>v1.4:</b> Одноразовые промокоды New (-90%) и Seckrest (-10 ₽).</p>
     <p style="font-size:14px"><b>v1.2:</b> Комментарии к заказу, журнал обновлений, разрешения.</p>
-    <p style="font-size:14px"><b>v1.0:</b> Выбор комнат по 20 ₽, корзина и пуш-уведомления.</p>
     <button onclick="tLog(0)" style="background:#65676b">Закрыть</button>
   </div>
 </div>
 <script>
+const TOPIC="dima_priborka_999";
 const BASE="https://cleaning-app-862cf-default-rtdb"+".europe-west1.firebasedatabase.app";
 const DB=BASE+"/orders",USED=BASE+"/used_promos";
 let pType="",user="",ids=new Set(),first=true;
+
+window.onload=()=>{
+  const saved=localStorage.getItem('clean_user');
+  if(saved){
+    if(saved==='__ADMIN__'){openAdmin()}
+    else{openClient(saved)}
+  }
+};
 function tLog(s){document.getElementById('l-mod').classList.toggle('hidden',!s)}
 function chk(){const v=document.getElementById('un').value.trim().toLowerCase();document.getElementById('up').classList.toggle('hidden',v!=='дима'&&v!=='dima')}
 function login(){
@@ -81,21 +90,40 @@ function login(){
   if(!n)return alert('Введите имя!');
   if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){
     if(p!=='DIMAPOP')return alert('Неверный пароль!');
-    document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');reqN(0);load();setInterval(load,4000);
-  }else{user=n;document.getElementById('cn').textContent=user;document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden')}
+    localStorage.setItem('clean_user','__ADMIN__');openAdmin();
+  }else{
+    localStorage.setItem('clean_user',n);openClient(n);
+  }
+}
+function openAdmin(){
+  document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');
+  reqN(0);load();setInterval(load,4000);
+}
+function openClient(n){
+  user=n;document.getElementById('cn').textContent=user;
+  document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');
+}
+function logout(){localStorage.removeItem('clean_user');location.reload()}
+function beep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)(),osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.connect(g);g.connect(ctx.destination);osc.frequency.value=880;g.gain.value=0.3;
+    osc.start();setTimeout(()=>osc.stop(),400);
+  }catch(e){}
 }
 function reqN(m){
   const t=document.getElementById('nb');
-  if(!("Notification"in window)){t.textContent="Не поддерживается";return}
-  if(Notification.permission==="granted"){t.textContent="✔ Уведомления включены";if(m)alert("Уже разрешено!");return}
+  if(!("Notification"in window)){t.textContent="Канал пушей: "+TOPIC;return}
+  if(Notification.permission==="granted"){t.textContent="✔ Звук и пуши ("+TOPIC+")";if(m){beep();alert("Звук и уведомления включены! Канал ntfy: "+TOPIC)}return}
   Notification.requestPermission().then(r=>{
-    if(r==="granted"){t.textContent="✔ Уведомления включены";if(navigator.vibrate)navigator.vibrate(200)}
-    else{t.textContent="✖ Включите в настройках телефона";if(m)alert("Откройте Настройки -> Приложения -> Приборка -> Уведомления.")}
+    if(r==="granted"){t.textContent="✔ Звук и пуши ("+TOPIC+")";beep();if(navigator.vibrate)navigator.vibrate(200)}
+    else{t.textContent="Канал ntfy: "+TOPIC;if(m)alert("Для фоновых уведомлений подпишитесь на канал "+TOPIC+" в приложении ntfy.")}
   });
 }
 function pushN(o){
+  beep();
   if("Notification"in window&&Notification.permission==="granted")new Notification("Новый заказ!",{body:`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`});
-  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  if(navigator.vibrate)navigator.vibrate([300,100,300]);
 }
 async function promo(){
   const c=document.getElementById('pc').value.trim().toLowerCase(),m=document.getElementById('pm');
@@ -116,11 +144,16 @@ async function send(){
   if(!ch.length)return alert('Выберите комнаты!');
   const b=document.getElementById('bs');b.disabled=true;b.textContent='Отправка...';
   const pLabel=pType==='new'?'New -90%':(pType==='sec'?'Seckrest -10₽':'');
-  const data={customer:user,rooms:Array.from(ch).map(x=>x.value).join(', '),comment:document.getElementById('comm').value.trim(),total:document.getElementById('tot').textContent,promoName:pLabel,status:'new',time:Date.now(),date:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+  const roomsStr=Array.from(ch).map(x=>x.value).join(', '),commStr=document.getElementById('comm').value.trim(),totStr=document.getElementById('tot').textContent;
+  const data={customer:user,rooms:roomsStr,comment:commStr,total:totStr,promoName:pLabel,status:'new',time:Date.now(),date:new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
   try{
     const r=await fetch(DB+'.json',{method:'POST',body:JSON.stringify(data)});
     if(!r.ok)throw new Error();
     if(pType){const code=pType==='new'?'new':'seckrest',uKey=user.toLowerCase().replace(/[.#$\[\]]/g,'_')+'_'+code;localStorage.setItem('promo_'+uKey,'1');await fetch(`${USED}/${uKey}.json`,{method:'PUT',body:'true'})}
+    if(TOPIC){
+      const msg=`От: ${user}\nКомнаты: ${roomsStr}\nСумма: ${totStr}${commStr?'\nКомментарий: '+commStr:''}`;
+      fetch("https://ntfy.sh"+TOPIC,{method:'POST',headers:{'Title':'Noviy zakaz na priborku!'},body:msg}).catch(()=>{});
+    }
     alert('Заказ отправлен Диме!');ch.forEach(x=>x.checked=false);document.getElementById('comm').value='';document.getElementById('pc').value='';document.getElementById('pm').textContent='';pType='';calc();
   }catch(e){alert('Ошибка соединения!')}
   b.disabled=false;b.textContent='Заказать приборку';
