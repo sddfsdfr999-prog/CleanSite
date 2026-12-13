@@ -128,14 +128,26 @@ async function send(){
 async function load(){
   try{
     const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('ord');
-    if(!d){box.innerHTML='Заказов пока нет';first=false;return}
+    box.innerHTML='';
+    if(!d){box.textContent='Заказов пока нет';first=false;return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).sort((a,b)=>b.time-a.time);
-    arr.forEach(o=>{if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN(o)}});
-    first=false;
-    box.innerHTML=arr.map(o=>{
+    arr.forEach(o=>{
+      if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN(o)}
       const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':'');
-      return `<div class="card ${o.status==='done'?'done':''}"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>${o.comment?`<div class="c-tag">💬 ${o.comment}</div>`:''}<div>${o.status!=='done'?`<button class="btn-s" onclick="done('${o.id}')">Готово</button>`:'<span style="color:#27ae60;font-weight:700;display:inline-block;margin-top:8px">✔ Выполнено</span>'}<button class="btn-s del" onclick="del('${o.id}')">Удалить</button></div></div>`;
-    }).join('');
+      const card=document.createElement('div');
+      card.className='card'+(o.status==='done'?' done':'');
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
+      if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;card.appendChild(cm)}
+      const act=document.createElement('div');
+      if(o.status!=='done'){
+        const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id);act.appendChild(b1);
+      }else{
+        const sp=document.createElement('span');sp.style.cssText='color:#27ae60;font-weight:700;display:inline-block;margin-top:8px';sp.textContent='✔ Выполнено';act.appendChild(sp);
+      }
+      const b2=document.createElement('button');b2.className='btn-s del';b2.textContent='Удалить';b2.onclick=()=>del(o.id);act.appendChild(b2);
+      card.appendChild(act);box.appendChild(card);
+    });
+    first=false;
   }catch(e){}
 }
 async function done(id){await fetch(`${DB}/${id}.json`,{method:'PATCH',body:JSON.stringify({status:'done'})});load()}
