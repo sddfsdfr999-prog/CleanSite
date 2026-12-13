@@ -194,4 +194,8 @@ async function load(){
   }catch(e){}
 }
 async function done(id,o){if(PARENT_TOPIC&&o){const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{})}await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}
-  async function del(id){if(confirm('Удалить без уведомления?')){await fetch(${DB}/${id}.json,{method:'DELETE'});load()}}
+  async function del(id){if(confirm('Удалить без уведомления?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
+</script>
+</body>
+</html>
+
