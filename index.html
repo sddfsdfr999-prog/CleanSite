@@ -3,70 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Приборка v2.0</title>
+<title>Приборка v2.1</title>
 <style>
-body{font-family:sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center}
-.box{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.08);width:100%;max-width:440px}
-h2{margin-top:0;text-align:center;color:#1c1e21}
-input[type=text],input[type=password],textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-size:16px;margin-bottom:12px;background:#f9f9f9;font-family:inherit}
-textarea{resize:vertical;min-height:60px}
-button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer}
-.room{display:flex;justify-content:space-between;align-items:center;padding:11px;border:1px solid #eee;border-radius:10px;margin-bottom:8px;cursor:pointer}
-.room input{width:18px;height:18px;margin-right:10px}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#e0eafc 0%,#cfdef3 100%);margin:0;padding:16px;display:flex;justify-content:center;min-height:100vh;color:#1e293b}
+.box{background:rgba(255,255,255,.96);padding:24px;border-radius:22px;box-shadow:0 12px 32px rgba(15,23,42,.12);width:100%;max-width:440px;align-self:flex-start}
+h2{margin:0 0 18px 0;text-align:center;color:#0f172a;font-size:22px;font-weight:800}
+input[type=text],input[type=password],textarea{width:100%;padding:13px 15px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:16px;margin-bottom:12px;background:#f8fafc;font-family:inherit;transition:.2s}
+input:focus,textarea:focus{outline:none;border-color:#10b981;background:#fff}
+textarea{resize:vertical;min-height:64px}
+button{width:100%;padding:14px;background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.25);transition:.15s}
+button:active{transform:scale(.98)}
+.room{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border:1.5px solid #f1f5f9;border-radius:14px;margin-bottom:8px;cursor:pointer;background:#f8fafc;transition:.15s}
+.room:hover{border-color:#cbd5e1}
+.room input{width:20px;height:20px;margin-right:12px;accent-color:#10b981}
 .hidden{display:none!important}
-.card{border:1px solid #e0e0e0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fafafa}
-.btn-s{width:auto;padding:7px 12px;font-size:13px;margin-top:8px;border-radius:8px}
-.del{background:#e74c3c;margin-left:5px}
-.n-box{background:#e8f4fd;color:#1565c0;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.u-box{background:#f3e5f5;color:#6a1b9a;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px}
-.m-box{background:#fff3e0;color:#e65100;padding:10px;border-radius:10px;font-size:13px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.btn-p{background:#1976d2;width:auto;padding:7px 10px;font-size:12px;border-radius:8px}
-.btn-m{background:#f57c00;width:auto;padding:7px 10px;font-size:12px;border-radius:8px}
-.c-tag{background:#fff3cd;color:#856404;padding:6px 8px;border-radius:6px;font-size:13px;margin-top:6px;border-left:3px solid #ffc107}
-.v-lnk{display:block;text-align:center;margin-top:14px;color:#65676b;font-size:13px;text-decoration:underline;cursor:pointer}
-.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center;padding:15px;box-sizing:border-box;z-index:99}
-.m-cnt{background:#fff;padding:18px;border-radius:14px;width:100%;max-width:380px}
-.my-sec{margin-top:22px;padding-top:15px;border-top:2px solid #eee}
-.loader{text-align:center;padding:40px 10px}
-.spin{width:38px;height:38px;border:4px solid #e0e0e0;border-top-color:#27ae60;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
+.card{border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.btn-s{width:auto;padding:8px 14px;font-size:13px;margin-top:8px;border-radius:10px;box-shadow:none}
+.del{background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);margin-left:6px}
+.n-box{background:#eff6ff;color:#1d4ed8;padding:11px 13px;border-radius:12px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #dbeafe}
+.u-box{background:#faf5ff;color:#6b21a8;padding:12px;border-radius:12px;font-size:13px;margin-bottom:10px;border:1px solid #f3e8ff}
+.u-chip{display:inline-flex;align-items:center;background:#fff;border:1px solid #e9d5ff;padding:4px 9px;border-radius:20px;margin:4px 4px 0 0;font-weight:600;font-size:12px}
+.u-del{background:#ef4444;color:#fff;border:none;border-radius:50%;width:18px;height:18px;padding:0;margin-left:6px;font-size:11px;line-height:18px;text-align:center;box-shadow:none}
+.m-box{background:#fff7ed;color:#c2410c;padding:11px 13px;border-radius:12px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #ffedd5}
+.btn-p{background:#2563eb;width:auto;padding:7px 12px;font-size:12px;border-radius:9px;box-shadow:none}
+.btn-m{background:#ea580c;width:auto;padding:7px 12px;font-size:12px;border-radius:9px;box-shadow:none}
+.c-tag{background:#fefce8;color:#854d0e;padding:8px 10px;border-radius:8px;font-size:13px;margin-top:8px;border-left:3px solid #eab308}
+.v-lnk{display:block;text-align:center;margin-top:16px;color:#64748b;font-size:13px;text-decoration:none;cursor:pointer}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.55);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:center;padding:15px;z-index:99}
+.m-cnt{background:#fff;padding:20px;border-radius:18px;width:100%;max-width:380px}
+.my-sec{margin-top:22px;padding-top:16px;border-top:2px solid #f1f5f9}
+.loader{text-align:center;padding:45px 10px}
+.spin{width:40px;height:40px;border:4px solid #e2e8f0;border-top-color:#10b981;border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 14px}
 @keyframes sp{to{transform:rotate(360deg)}}
-.maint-screen{text-align:center;padding:25px 10px;background:#fff8e1;border-radius:12px;border:1px solid #ffe082;margin-top:10px}
+.maint-screen{text-align:center;padding:28px 14px;background:#fffbeb;border-radius:16px;border:1px solid #fde68a;margin-top:10px}
 </style>
 </head>
 <body>
 <div class="box">
-  <div id="s0" class="loader"><div class="spin"></div><div style="color:#555;font-weight:600">Загрузка сервиса...</div></div>
-  <div id="s1" class="hidden">
-    <h2>Вход в приложение</h2>
+  <div id="s0" class="loader"><div class="spin"></div><div style="color:#475569;font-weight:600">Загрузка сервиса...</div></div>
+    <div id="s1" class="hidden">
+    <h2>✨ Приборка</h2>
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
-    <span class="v-lnk" onclick="tLog(1)">Версия 2.0 • Журнал обновлений</span>
+    <span class="v-lnk" onclick="tLog(1)">Версия 2.1 • Журнал обновлений</span>
   </div>
   <div id="s2" class="hidden">
-    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
-    <div id="m-block" class="maint-screen hidden"><div style="font-size:36px;margin-bottom:8px">🔧</div><h3 style="margin:0 0 8px 0;color:#e65100">Идут технические работы</h3><p style="margin:0;font-size:14px;color:#555">Дима обновляет сервис. Приём заказов временно приостановлен!</p></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span>Привет, <b id="cn"></b>!</span><a href="#" onclick="logout()" style="color:#ef4444;text-decoration:none;font-size:14px;font-weight:600">Выйти</a></div>
+    <div id="m-block" class="maint-screen hidden"><div style="font-size:38px;margin-bottom:8px">🔧</div><h3 style="margin:0 0 8px 0;color:#b45309">Идут технические работы</h3><p style="margin:0;font-size:14px;color:#64748b">Дима обновляет сервис. Приём заказов временно приостановлен!</p></div>
     <div id="c-main">
       <h2>Выбор комнат (20 ₽)</h2>
       <div id="rm">
-        <label class="room"><span><input type="checkbox" value="Зал" onchange="calc()"> Зал</span><b>20 ₽</b></label>
-        <label class="room"><span><input type="checkbox" value="Прихожая" onchange="calc()"> Прихожая</span><b>20 ₽</b></label>
-        <label class="room"><span><input type="checkbox" value="Туалет" onchange="calc()"> Туалет</span><b>20 ₽</b></label>
-        <label class="room"><span><input type="checkbox" value="Ванная" onchange="calc()"> Ванная</span><b>20 ₽</b></label>
-        <label class="room"><span><input type="checkbox" value="Кухня" onchange="calc()"> Кухня</span><b>20 ₽</b></label>
-        <label class="room"><span><input type="checkbox" value="Коридор" onchange="calc()"> Коридор</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Зал" onchange="calc()"> Зал</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Прихожая" onchange="calc()"> Прихожая</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Туалет" onchange="calc()"> Туалет</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Ванная" onchange="calc()"> Ванная</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Кухня" onchange="calc()"> Кухня</span><b>20 ₽</b></label>
+        <label class="room"><span style="display:flex;align-items:center"><input type="checkbox" value="Коридор" onchange="calc()"> Коридор</span><b>20 ₽</b></label>
       </div>
       <textarea id="comm" placeholder="Комментарий к заказу (необязательно)"></textarea>
-      <div style="display:flex;gap:8px;margin:8px 0"><input type="text" id="pc" placeholder="Промокод" style="margin:0"><button onclick="promo()" style="width:auto;padding:0 18px;background:#2980b9">ОК</button></div>
+      <div style="display:flex;gap:8px;margin:8px 0"><input type="text" id="pc" placeholder="Промокод" style="margin:0"><button onclick="promo()" style="width:auto;padding:0 18px;background:linear-gradient(135deg,#3b82f6,#2563eb)">ОК</button></div>
       <div id="pm" style="font-size:13px;margin-bottom:8px;font-weight:600"></div>
-      <div style="font-size:19px;font-weight:700;margin:12px 0;display:flex;justify-content:space-between"><span>Итого:</span><span id="tot">0 ₽</span></div>
+      <div style="font-size:20px;font-weight:800;margin:14px 0;display:flex;justify-content:space-between"><span>Итого:</span><span id="tot">0 ₽</span></div>
       <button id="bs" onclick="send()">Заказать приборку</button>
-      <div class="n-box" style="margin-top:15px"><span>Канал пушей: <b id="p-top"></b></span><button class="btn-p" onclick="reqN(1,true)">Пуши</button></div>
-      <div class="my-sec"><h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Активные заказы</h3><div id="my-ord" style="font-size:14px;color:#666">Загрузка...</div></div>
+      <div class="n-box" style="margin-top:16px"><span>Канал пушей: <b id="p-top"></b></span><button class="btn-p" onclick="reqN(1,true)">Пуши</button></div>
+      <div class="my-sec"><h3 style="margin:0 0 10px 0;font-size:17px">Активные заказы</h3><div id="my-ord" style="font-size:14px;color:#64748b">Загрузка...</div></div>
     </div>
   </div>
   <div id="s3" class="hidden">
-    <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Заказы (Дима)</b><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:19px">Панель Димы</b><a href="#" onclick="logout()" style="color:#ef4444;text-decoration:none;font-size:14px;font-weight:600">Выйти</a></div>
     <div class="m-box"><span id="m-stat">Тех. работы: проверка...</span><button class="btn-m" id="m-btn" onclick="toggleMaint()">Включить</button></div>
     <div class="u-box" id="u-stat">Пользователей: подсчет...</div>
     <div class="n-box"><span id="nb">Проверка разрешений...</span><button class="btn-p" onclick="reqN(1,false)">Разрешить</button></div>
@@ -76,10 +82,10 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3 style="margin-top:0">Журнал обновлений</h3>
-    <p style="font-size:14px"><b>v2.0:</b> Экран загрузки при запуске и кнопка «Тех. работы» в панели управления.</p>
+    <p style="font-size:14px"><b>v2.1:</b> Новый современный дизайн и удаление зарегистрированных аккаунтов в админке.</p>
+    <p style="font-size:14px"><b>v2.0:</b> Экран загрузки при запуске и кнопка «Тех. работы».</p>
     <p style="font-size:14px"><b>v1.9:</b> Автоудаление заказа из базы после завершения.</p>
-    <p style="font-size:14px"><b>v1.8:</b> Push-сообщения родителям через группу ntfy.</p>
-    <button onclick="tLog(0)" style="background:#65676b">Закрыть</button>
+    <button onclick="tLog(0)" style="background:#64748b;box-shadow:none">Закрыть</button>
   </div>
 </div>
 <script>
@@ -93,7 +99,7 @@ window.onload=()=>{setTimeout(finishLoad,700);checkMaint()};
 async function checkMaint(){try{const r=await fetch(MAINT+'.json'),v=await r.json();isMaint=!!v;updateMaintUI()}catch(e){}}
 function updateMaintUI(){
   const st=document.getElementById('m-stat'),btn=document.getElementById('m-btn');
-  if(st&&btn){st.innerHTML=isMaint?'🔧 Тех. работы: <b>ВКЛЮЧЕНЫ</b>':'✅ Тех. работы: <b>выключены</b>';btn.textContent=isMaint?'Выключить':'Включить';btn.style.background=isMaint?'#27ae60':'#f57c00'}
+  if(st&&btn){st.innerHTML=isMaint?'🔧 Тех. работы: <b>ВКЛЮЧЕНЫ</b>':'✅ Тех. работы: <b>выключены</b>';btn.textContent=isMaint?'Выключить':'Включить';btn.style.background=isMaint?'#10b981':'#ea580c'}
   const mb=document.getElementById('m-block'),cm=document.getElementById('c-main');
   if(mb&&cm){mb.classList.toggle('hidden',!isMaint);cm.classList.toggle('hidden',isMaint)}
 }
@@ -118,12 +124,12 @@ function reqN(m,isP){
 function pushN(title,body){if("Notification"in window&&Notification.permission==="granted")new Notification(title,{body:body});if(navigator.vibrate)navigator.vibrate([250,100,250])}
 async function promo(){
   const c=document.getElementById('pc').value.trim().toLowerCase(),m=document.getElementById('pm');
-  if(c!=='new'&&c!=='seckrest'){pType='';m.style.color='#e74c3c';m.textContent='Неверный код';calc();return}
+  if(c!=='new'&&c!=='seckrest'){pType='';m.style.color='#ef4444';m.textContent='Неверный код';calc();return}
   const uKey=user.toLowerCase().replace(/[.#$\[\]]/g,'_')+'_'+c;
-  if(localStorage.getItem('promo_'+uKey)){pType='';m.style.color='#e74c3c';m.textContent='Промокод уже использован!';calc();return}
-  m.style.color='#666';m.textContent='Проверка...';
-  try{const r=await fetch(`${USED}/${uKey}.json`),val=await r.json();if(val){localStorage.setItem('promo_'+uKey,'1');pType='';m.style.color='#e74c3c';m.textContent='Промокод уже использован!';calc();return}}catch(e){}
-  pType=c==='new'?'new':'sec';m.style.color='#27ae60';m.textContent=pType==='new'?'Скидка 90% активна!':'Скидка 10 ₽ активна!';calc();
+  if(localStorage.getItem('promo_'+uKey)){pType='';m.style.color='#ef4444';m.textContent='Промокод уже использован!';calc();return}
+  m.style.color='#64748b';m.textContent='Проверка...';
+  try{const r=await fetch(`${USED}/${uKey}.json`),val=await r.json();if(val){localStorage.setItem('promo_'+uKey,'1');pType='';m.style.color='#ef4444';m.textContent='Промокод уже использован!';calc();return}}catch(e){}
+  pType=c==='new'?'new':'sec';m.style.color='#10b981';m.textContent=pType==='new'?'Скидка 90% активна!':'Скидка 10 ₽ активна!';calc();
 }
 function calc(){let s=document.querySelectorAll('#rm input:checked').length*20;if(pType==='new')s=Math.round(s*0.1*100)/100;else if(pType==='sec')s=Math.max(0,s-10);document.getElementById('tot').textContent=s+' ₽'}
 async function send(){
@@ -139,14 +145,34 @@ async function send(){
   }catch(e){alert('Ошибка соединения!')}
   b.disabled=false;b.textContent='Заказать приборку';
 }
-async function loadUsers(){try{const r=await fetch(USERS+'.json'),d=await r.json(),el=document.getElementById('u-stat');if(!d){el.textContent='Зарегистрировано: 0 чел.';return}const names=Object.values(d).map(u=>u.name);el.innerHTML=`👥 Зарегистрировано: <b>${names.length}</b> чел. (${names.join(', ')})`}catch(e){}}
+async function loadUsers(){
+  try{
+    const r=await fetch(USERS+'.json'),d=await r.json(),el=document.getElementById('u-stat');
+    if(!d){el.innerHTML='👥 Зарегистрировано: <b>0</b> чел.';return}
+    const keys=Object.keys(d);
+    el.innerHTML=`<div>👥 Зарегистрировано: <b>${keys.length}</b> чел.</div>`;
+    keys.forEach(k=>{
+      const chip=document.createElement('span');chip.className='u-chip';chip.textContent=d[k].name;
+      const btn=document.createElement('button');btn.className='u-del';btn.textContent='✕';btn.onclick=()=>delUser(k,d[k].name);
+      chip.appendChild(btn);el.appendChild(chip);
+    });
+  }catch(e){}
+}
+async function delUser(k,name){
+  if(confirm(`Удалить аккаунт «${name}» и сбросить его промокоды?`)){
+    await fetch(`${USERS}/${k}.json`,{method:'DELETE'});
+    await fetch(`${USED}/${k}_new.json`,{method:'DELETE'}).catch(()=>{});
+    await fetch(`${USED}/${k}_seckrest.json`,{method:'DELETE'}).catch(()=>{});
+    loadUsers();
+  }
+}
 async function loadMyOrders(){
   try{
     const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');box.innerHTML='';
     if(!d){box.textContent='Нет активных заказов';return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).filter(o=>(o.customer||'').toLowerCase()===user.toLowerCase()).sort((a,b)=>b.time-a.time);
     if(!arr.length){box.textContent='Нет активных заказов';return}
-    arr.forEach(o=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#e67e22">⏳ Ждет уборки</div>`;box.appendChild(c)});
+    arr.forEach(o=>{const c=document.createElement('div');c.className='card';c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#64748b">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#ea580c">⏳ Ждет уборки</div>`;box.appendChild(c)});
   }catch(e){}
 }
 async function load(){
@@ -157,7 +183,7 @@ async function load(){
     arr.forEach(o=>{
       if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN("Новый заказ!",`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`)}
       const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':''),c=document.createElement('div');c.className='card';
-      c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
+      c.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#64748b">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#10b981">${pTxt}</span></div>`;
       if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;c.appendChild(cm)}
       const act=document.createElement('div'),b1=document.createElement('button'),b2=document.createElement('button');
       b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
@@ -168,7 +194,4 @@ async function load(){
   }catch(e){}
 }
 async function done(id,o){if(PARENT_TOPIC&&o){const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{})}await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}
-async function del(id){if(confirm('Удалить без уведомления?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
-</script>
-</body>
-</html>
+  async function del(id){if(confirm('Удалить без уведомления?')){await fetch(${DB}/${id}.json,{method:'DELETE'});load()}}
