@@ -35,33 +35,24 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 </head>
 <body>
 <div class="box">
-  <!-- Экран загрузки -->
   <div id="s0" class="loader">
     <div class="spin"></div>
     <div style="color:#555;font-weight:600">Загрузка сервиса...</div>
   </div>
-
-  <!-- Экран входа -->
-  <div id="s1" class="hidden">
+    <div id="s1" class="hidden">
     <h2>Вход в приложение</h2>
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
     <span class="v-lnk" onclick="tLog(1)">Версия 2.0 • Журнал обновлений</span>
   </div>
-
-  <!-- Экран родителей -->
   <div id="s2" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
-    
-    <!-- Заглушка при тех. работах -->
     <div id="m-block" class="maint-screen hidden">
       <div style="font-size:36px;margin-bottom:8px">🔧</div>
       <h3 style="margin:0 0 8px 0;color:#e65100">Идут технические работы</h3>
       <p style="margin:0;font-size:14px;color:#555">Дима обновляет сервис. Приём заказов временно приостановлен, загляните чуть позже!</p>
     </div>
-
-    <!-- Основной контент родителей -->
     <div id="c-main">
       <h2>Выбор комнат (20 ₽)</h2>
       <div id="rm">
@@ -87,8 +78,6 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
       </div>
     </div>
   </div>
-
-  <!-- Экран Димы -->
   <div id="s3" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:10px"><b style="font-size:18px">Заказы (Дима)</b><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
     <div class="m-box"><span id="m-stat">Тех. работы: проверка...</span><button class="btn-m" id="m-btn" onclick="toggleMaint()">Включить</button></div>
@@ -100,39 +89,29 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3 style="margin-top:0">Журнал обновлений</h3>
-    <p style="font-size:14px"><b>v2.0:</b> Добавлен экран загрузки при запуске и кнопка «Тех. работы» в панели управления.</p>
+    <p style="font-size:14px"><b>v2.0:</b> Экран загрузки при запуске и кнопка «Тех. работы» в панели управления.</p>
     <p style="font-size:14px"><b>v1.9:</b> Автоудаление заказа из базы после завершения.</p>
     <p style="font-size:14px"><b>v1.8:</b> Push-сообщения родителям через группу ntfy.</p>
     <button onclick="tLog(0)" style="background:#65676b">Закрыть</button>
   </div>
 </div>
 <script>
-const ADMIN_TOPIC="dima_priborka_999";
-const PARENT_TOPIC="roditeli_priborka_999";
+const ADMIN_TOPIC="dima_priborka_999",PARENT_TOPIC="roditeli_priborka_999";
 const NTFY_URL="https://ntfy"+".sh/";
 const BASE="https://cleaning-app-862cf-default-rtdb"+".europe-west1.firebasedatabase.app";
 const DB=BASE+"/orders",USED=BASE+"/used_promos",USERS=BASE+"/users",MAINT=BASE+"/maintenance";
 let pType="",user="",ids=new Set(),first=true,isMaint=false;
 
-window.onload=async()=>{
-  await checkMaint();
-  setTimeout(()=>{
-    document.getElementById('s0').classList.add('hidden');
-    const saved=localStorage.getItem('clean_user');
-    if(saved){
-      if(saved==='__ADMIN__'){openAdmin()}
-      else{openClient(saved)}
-    }else{
-      document.getElementById('s1').classList.remove('hidden');
-    }
-  },600);
-};
+function finishLoad(){
+  document.getElementById('s0').classList.add('hidden');
+  const saved=localStorage.getItem('clean_user');
+  if(saved){saved==='__ADMIN__'?openAdmin():openClient(saved)}
+  else{document.getElementById('s1').classList.remove('hidden')}
+}
+window.onload=()=>{setTimeout(finishLoad,800);checkMaint()};
+
 async function checkMaint(){
-  try{
-    const r=await fetch(MAINT+'.json'),val=await r.json();
-    isMaint=!!val;
-    updateMaintUI();
-  }catch(e){}
+  try{const r=await fetch(MAINT+'.json'),v=await r.json();isMaint=!!v;updateMaintUI()}catch(e){}
 }
 function updateMaintUI(){
   const st=document.getElementById('m-stat'),btn=document.getElementById('m-btn');
@@ -142,18 +121,11 @@ function updateMaintUI(){
     btn.style.background=isMaint?'#27ae60':'#f57c00';
   }
   const mb=document.getElementById('m-block'),cm=document.getElementById('c-main');
-  if(mb&&cm){
-    mb.classList.toggle('hidden',!isMaint);
-    cm.classList.toggle('hidden',isMaint);
-  }
+  if(mb&&cm){mb.classList.toggle('hidden',!isMaint);cm.classList.toggle('hidden',isMaint)}
 }
 async function toggleMaint(){
   const btn=document.getElementById('m-btn');btn.disabled=true;
-  try{
-    await fetch(MAINT+'.json',{method:'PUT',body:JSON.stringify(!isMaint)});
-    isMaint=!isMaint;
-    updateMaintUI();
-  }catch(e){alert('Ошибка сети')}
+  try{await fetch(MAINT+'.json',{method:'PUT',body:JSON.stringify(!isMaint)});isMaint=!isMaint;updateMaintUI()}catch(e){alert('Ошибка сети')}
   btn.disabled=false;
 }
 function tLog(s){document.getElementById('l-mod').classList.toggle('hidden',!s)}
@@ -164,9 +136,7 @@ function login(){
   if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){
     if(p!=='DIMAPOP')return alert('Неверный пароль!');
     localStorage.setItem('clean_user','__ADMIN__');openAdmin();
-  }else{
-    localStorage.setItem('clean_user',n);regUser(n);openClient(n);
-  }
+  }else{localStorage.setItem('clean_user',n);regUser(n);openClient(n)}
 }
 function regUser(n){
   const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');
@@ -177,20 +147,18 @@ function openAdmin(){
   reqN(0,false);load();loadUsers();checkMaint();setInterval(()=>{load();loadUsers()},4000);
 }
 function openClient(n){
-  user=n;regUser(n);document.getElementById('cn').textContent=user;
-  document.getElementById('p-top').textContent=PARENT_TOPIC;
+  user=n;regUser(n);document.getElementById('cn').textContent=user;document.getElementById('p-top').textContent=PARENT_TOPIC;
   document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');
   updateMaintUI();reqN(0,true);loadMyOrders();setInterval(()=>{loadMyOrders();checkMaint()},4000);
 }
 function logout(){localStorage.removeItem('clean_user');location.reload()}
-function reqN(m,isParent){
-  const top=isParent?PARENT_TOPIC:ADMIN_TOPIC;
-  const t=document.getElementById('nb');
-  if(!("Notification"in window)){if(t&&!isParent)t.textContent="Канал ntfy: "+top;if(m)alert("Подпишитесь на канал "+top+" в приложении ntfy");return}
-  if(Notification.permission==="granted"){if(t&&!isParent)t.textContent="✔ Пуши ("+top+")";if(m)alert("Уведомления включены! Канал ntfy: "+top);return}
+function reqN(m,isP){
+  const top=isP?PARENT_TOPIC:ADMIN_TOPIC,t=document.getElementById('nb');
+  if(!("Notification"in window)){if(t&&!isP)t.textContent="Канал ntfy: "+top;if(m)alert("Канал ntfy: "+top);return}
+  if(Notification.permission==="granted"){if(t&&!isP)t.textContent="✔ Пуши ("+top+")";if(m)alert("Уведомления включены! Канал: "+top);return}
   Notification.requestPermission().then(r=>{
-    if(r==="granted"){if(t&&!isParent)t.textContent="✔ Пуши ("+top+")";if(navigator.vibrate)navigator.vibrate(200)}
-    else{if(t&&!isParent)t.textContent="Канал ntfy: "+top;if(m)alert("Для сообщений на телефон подпишитесь на канал "+top+" в приложении ntfy.")}
+    if(r==="granted"){if(t&&!isP)t.textContent="✔ Пуши ("+top+")";if(navigator.vibrate)navigator.vibrate(200)}
+    else{if(t&&!isP)t.textContent="Канал ntfy: "+top;if(m)alert("Подпишитесь на канал "+top+" в приложении ntfy.")}
   });
 }
 function pushN(title,body){
@@ -201,10 +169,10 @@ async function promo(){
   const c=document.getElementById('pc').value.trim().toLowerCase(),m=document.getElementById('pm');
   if(c!=='new'&&c!=='seckrest'){pType='';m.style.color='#e74c3c';m.textContent='Неверный код';calc();return}
   const uKey=user.toLowerCase().replace(/[.#$\[\]]/g,'_')+'_'+c;
-  if(localStorage.getItem('promo_'+uKey)){pType='';m.style.color='#e74c3c';m.textContent='Вы уже использовали этот промокод!';calc();return}
+  if(localStorage.getItem('promo_'+uKey)){pType='';m.style.color='#e74c3c';m.textContent='Промокод уже использован!';calc();return}
   m.style.color='#666';m.textContent='Проверка...';
-  try{const r=await fetch(`${USED}/${uKey}.json`),val=await r.json();if(val){localStorage.setItem('promo_'+uKey,'1');pType='';m.style.color='#e74c3c';m.textContent='Вы уже использовали этот промокод!';calc();return}}catch(e){}
-  pType=c==='new'?'new':'sec';m.style.color='#27ae60';m.textContent=pType==='new'?'Скидка 90% активна (1 раз)!':'Скидка 10 ₽ активна (1 раз)!';calc();
+  try{const r=await fetch(`${USED}/${uKey}.json`),val=await r.json();if(val){localStorage.setItem('promo_'+uKey,'1');pType='';m.style.color='#e74c3c';m.textContent='Промокод уже использован!';calc();return}}catch(e){}
+  pType=c==='new'?'new':'sec';m.style.color='#27ae60';m.textContent=pType==='new'?'Скидка 90% активна!':'Скидка 10 ₽ активна!';calc();
 }
 function calc(){
   let s=document.querySelectorAll('#rm input:checked').length*20;
@@ -246,8 +214,7 @@ async function loadMyOrders(){
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).filter(o=>(o.customer||'').toLowerCase()===user.toLowerCase()).sort((a,b)=>b.time-a.time);
     if(!arr.length){box.textContent='Нет активных заказов';return}
     arr.forEach(o=>{
-      const card=document.createElement('div');
-      card.className='card';
+      const card=document.createElement('div');card.className='card';
       card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#e67e22">⏳ Ждет уборки</div>`;
       box.appendChild(card);
     });
@@ -262,24 +229,25 @@ async function load(){
     arr.forEach(o=>{
       if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN("Новый заказ!",`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`)}
       const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':'');
-      const card=document.createElement('div');
-      card.className='card';
+      const card=document.createElement('div');card.className='card';
       card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
       if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;card.appendChild(cm)}
       const act=document.createElement('div');
       const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
       const b2=document.createElement('button');b2.className='btn-s del';b2.textContent='Удалить';b2.onclick=()=>del(o.id);act.appendChild(b2);
-  card.appendChild(act);box.appendChild(card);
-});
-first=false;
-}catch(e){}
+      card.appendChild(act);box.appendChild(card);
+    });
+    first=false;
+  }catch(e){}
 }
 async function done(id,o){
-if(PARENT_TOPIC && o){
-const msg=Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total};
-await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
+  if(PARENT_TOPIC&&o){
+    const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;
+    await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
+  }
+  await fetch(`${DB}/${id}.json`,{method:'DELETE'});load();
 }
-await fetch(${DB}/${id}.json,{method:'DELETE'});
-load();
-}
-async function del(id){if(confirm('Удалить без уведомления?')){await fetch(${DB}/${id}.json,{method:'DELETE'});load()}}
+async function del(id){if(confirm('Удалить без уведомления?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
+</script>
+</body>
+</html>
