@@ -22,8 +22,8 @@ button{width:100%;padding:12px;background:#27ae60;color:#fff;border:none;border-
 <div class="box">
   <div id="s1">
     <h2>Вход</h2>
-    <input type="text" id="un" placeholder="Имя (Мама, Папа или Дима)" oninput="chk()">
-    <input type="password" id="up" class="hidden" placeholder="Пароль (DIMAPOP)">
+    <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
+    <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
   </div>
 
@@ -42,7 +42,7 @@ button{width:100%;padding:12px;background:#27ae60;color:#fff;border:none;border-
       <label class="room"><span><input type="checkbox" value="Коридор" onchange="calc()"> Коридор</span><b>20 ₽</b></label>
     </div>
     <div style="display:flex;gap:8px;margin:12px 0">
-      <input type="text" id="pc" placeholder="Промокод New" style="margin:0">
+      <input type="text" id="pc" placeholder="Промокод" style="margin:0">
       <button onclick="promo()" style="width:auto;background:#2980b9">ОК</button>
     </div>
     <div id="pm" style="font-size:13px;margin-bottom:10px"></div>
@@ -60,7 +60,9 @@ button{width:100%;padding:12px;background:#27ae60;color:#fff;border:none;border-
 </div>
 
 <script>
-const DB = "https://firebasedatabase.app";
+const p1 = "https://cleaning-app-862cf-default-rtdb";
+const p2 = ".europe-west1.firebasedatabase.app/orders";
+const DB = p1 + p2;
 let disc = false, user = "";
 
 function chk() {
@@ -162,28 +164,3 @@ async function del(id) {
 </script>
 </body>
 </html>
-r || ''}</span> </div> <div class="order-rooms"> <strong>Комнаты:</strong> ${order.rooms ? order.rooms.join(', ') : ''} </div> <div style="font-size: 14px;"> <strong>Сумма:</strong> ${order.total} ${order.promoUsed ? '<span style="color:#27ae60;">(промокод New)</span>' : ''} </div> <div class="order-footer"> <span style="font-size:13px; font-weight:bold; color: ${isDone ? '#27ae60' : '#e67e22'};"> ${isDone ? '✔ Выполнено' : '⏳ Ждет уборки'} </span> <div> ${!isDone ?Принять / Готово: ''} <button class="btn-small btn-delete" onclick="deleteOrder('${order.id}')">Удалить</button> </div> </div>;
-listDiv.appendChild(card);
-});
-});
-}
-window.markDone = async function(id) {
-await update(ref(db, orders/${id}), { status: 'done' });
-}
-window.deleteOrder = async function(id) {
-if (confirm("Удалить этот заказ из истории?")) {
-await remove(ref(db, orders/${id}));
-}
-  }
-  ${done?'✔ Выполнено':'⏳ Ждет уборки'}
-
-${!done ? <button class="btn-s" onclick="setDone('${o.id}')">Готово</button> : ''}
-Удалить
-
-
-`;
-});
-});
-}
-window.setDone = id => update(ref(db, 'orders/' + id), { status: 'done' });
-window.delOrd = id => { if (confirm('Удалить заказ?')) remove(ref(db, 'orders/' + id)); };
