@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Приборка v1.8</title>
+<title>Приборка v1.9</title>
 <style>
 body{font-family:sans-serif;background:#f0f2f5;margin:0;padding:15px;display:flex;justify-content:center}
 .box{background:#fff;padding:20px;border-radius:16px;box-shadow:0 4px 15px rgba(0,0,0,.08);width:100%;max-width:440px}
@@ -15,7 +15,6 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 .room input{width:18px;height:18px;margin-right:10px}
 .hidden{display:none!important}
 .card{border:1px solid #e0e0e0;border-radius:12px;padding:12px;margin-bottom:10px;background:#fafafa}
-.done{background:#e8f8f5;border-color:#a3e4d7}
 .btn-s{width:auto;padding:7px 12px;font-size:13px;margin-top:8px;border-radius:8px}
 .del{background:#e74c3c;margin-left:5px}
 .n-box{background:#e8f4fd;color:#1565c0;padding:10px;border-radius:10px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -35,7 +34,7 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
     <input type="password" id="up" class="hidden" placeholder="Пароль">
     <button onclick="login()">Продолжить</button>
-    <span class="v-lnk" onclick="tLog(1)">Версия 1.8 • Журнал обновлений</span>
+    <span class="v-lnk" onclick="tLog(1)">Версия 1.9 • Журнал обновлений</span>
   </div>
   <div id="s2" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span>Имя: <b id="cn"></b></span><a href="#" onclick="logout()" style="color:#e74c3c;text-decoration:none;font-size:14px">Выйти</a></div>
@@ -58,7 +57,7 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
     <button id="bs" onclick="send()">Заказать приборку</button>
     <div class="n-box" style="margin-top:15px"><span>Канал пушей: <b id="p-top"></b></span><button class="btn-p" onclick="reqN(1,true)">Пуши</button></div>
     <div class="my-sec">
-      <h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Мои заказы</h3>
+      <h3 style="margin:0 0 10px 0;font-size:17px;color:#1c1e21">Активные заказы</h3>
       <div id="my-ord" style="font-size:14px;color:#666">Загрузка...</div>
     </div>
   </div>
@@ -72,9 +71,9 @@ button{width:100%;padding:13px;background:#27ae60;color:#fff;border:none;border-
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3 style="margin-top:0">Журнал обновлений</h3>
-    <p style="font-size:14px"><b>v1.8:</b> Push-сообщения родителям через группу ntfy о выполнении заказа, убран резкий писк.</p>
-    <p style="font-size:14px"><b>v1.7:</b> Счётчик пользователей в админке и статус выполнения для родителей.</p>
-    <p style="font-size:14px"><b>v1.6:</b> Фоновые пуш-уведомления через ntfy и автосохранение входа.</p>
+    <p style="font-size:14px"><b>v1.9:</b> Автоматическое удаление заказа из базы после завершения (кнопка «Готово»).</p>
+    <p style="font-size:14px"><b>v1.8:</b> Push-сообщения родителям через группу ntfy о выполнении заказа.</p>
+    <p style="font-size:14px"><b>v1.7:</b> Счётчик пользователей в админке и автосохранение входа.</p>
     <button onclick="tLog(0)" style="background:#65676b">Закрыть</button>
   </div>
 </div>
@@ -84,7 +83,7 @@ const PARENT_TOPIC="roditeli_priborka_999";
 const NTFY_URL="https://ntfy"+".sh/";
 const BASE="https://cleaning-app-862cf-default-rtdb"+".europe-west1.firebasedatabase.app";
 const DB=BASE+"/orders",USED=BASE+"/used_promos",USERS=BASE+"/users";
-let pType="",user="",ids=new Set(),doneIds=new Set(),first=true,firstClient=true;
+let pType="",user="",ids=new Set(),first=true;
 
 window.onload=()=>{
   const saved=localStorage.getItem('clean_user');
@@ -179,20 +178,15 @@ async function loadMyOrders(){
   try{
     const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');
     box.innerHTML='';
-    if(!d){box.textContent='У вас пока нет заказов';firstClient=false;return}
+    if(!d){box.textContent='Нет активных заказов';return}
     const arr=Object.keys(d).map(k=>({id:k,...d[k]})).filter(o=>(o.customer||'').toLowerCase()===user.toLowerCase()).sort((a,b)=>b.time-a.time);
-    if(!arr.length){box.textContent='У вас пока нет заказов';firstClient=false;return}
+    if(!arr.length){box.textContent='Нет активных заказов';return}
     arr.forEach(o=>{
-      if(o.status==='done'&&!doneIds.has(o.id)){
-        doneIds.add(o.id);
-        if(!firstClient)pushN("Заказ выполнен!","Дима убрал: "+o.rooms);
-      }
       const card=document.createElement('div');
-      card.className='card'+(o.status==='done'?' done':'');
-      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:${o.status==='done'?'#27ae60':'#e67e22'}">${o.status==='done'?'✔ Заказ выполнен!':'⏳ Ждет уборки'}</div>`;
+      card.className='card';
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>${o.rooms}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Сумма: <b>${o.total}</b></div><div style="margin-top:6px;font-weight:700;color:#e67e22">⏳ Ждет уборки</div>`;
       box.appendChild(card);
     });
-    firstClient=false;
   }catch(e){}
 }
 async function load(){
@@ -205,15 +199,11 @@ async function load(){
       if(!ids.has(o.id)){ids.add(o.id);if(!first&&o.status==='new')pushN("Новый заказ!",`От: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`)}
       const pTxt=o.promoName?`(${o.promoName})`:(o.promo?'(New -90%)':'');
       const card=document.createElement('div');
-      card.className='card'+(o.status==='done'?' done':'');
+      card.className='card';
       card.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><b>${o.customer}</b><span style="font-size:12px;color:#777">${o.date}</span></div><div>Комнаты: ${o.rooms}</div><div>Сумма: <b>${o.total}</b> <span style="color:#27ae60">${pTxt}</span></div>`;
       if(o.comment){const cm=document.createElement('div');cm.className='c-tag';cm.textContent='💬 '+o.comment;card.appendChild(cm)}
       const act=document.createElement('div');
-      if(o.status!=='done'){
-        const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
-      }else{
-        const sp=document.createElement('span');sp.style.cssText='color:#27ae60;font-weight:700;display:inline-block;margin-top:8px';sp.textContent='✔ Выполнено';act.appendChild(sp);
-      }
+      const b1=document.createElement('button');b1.className='btn-s';b1.textContent='Готово';b1.onclick=()=>done(o.id,o);act.appendChild(b1);
       const b2=document.createElement('button');b2.className='btn-s del';b2.textContent='Удалить';b2.onclick=()=>del(o.id);act.appendChild(b2);
       card.appendChild(act);box.appendChild(card);
     });
@@ -221,14 +211,14 @@ async function load(){
   }catch(e){}
 }
 async function done(id,o){
-  await fetch(`${DB}/${id}.json`,{method:'PATCH',body:JSON.stringify({status:'done'})});
   if(PARENT_TOPIC && o){
     const msg=`Заказчик: ${o.customer}\nКомнаты: ${o.rooms}\nСумма: ${o.total}`;
-    fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
+    await fetch(NTFY_URL+PARENT_TOPIC,{method:'POST',headers:{'Title':'Dima vypolnil priborku!'},body:msg}).catch(()=>{});
   }
+  await fetch(`${DB}/${id}.json`,{method:'DELETE'});
   load();
 }
-async function del(id){if(confirm('Удалить?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
+async function del(id){if(confirm('Удалить без уведомления?')){await fetch(`${DB}/${id}.json`,{method:'DELETE'});load()}}
 </script>
 </body>
 </html>
