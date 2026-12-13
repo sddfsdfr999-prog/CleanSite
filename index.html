@@ -108,7 +108,7 @@ function finishLoad(){
   if(saved){saved==='__ADMIN__'?openAdmin():openClient(saved)}
   else{document.getElementById('s1').classList.remove('hidden')}
 }
-window.onload=()=>{setTimeout(finishLoad,800);checkMaint()};
+window.onload=()=>{setTimeout(finishLoad,700);checkMaint()};
 
 async function checkMaint(){
   try{const r=await fetch(MAINT+'.json'),v=await r.json();isMaint=!!v;updateMaintUI()}catch(e){}
