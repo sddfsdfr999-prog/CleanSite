@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
-<title>Приборка v2.1</title>
+<title>Приборка v2.2</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(135deg,#e0eafc 0%,#cfdef3 100%);margin:0;padding:16px;display:flex;justify-content:center;min-height:100vh;color:#1e293b}
@@ -44,10 +44,10 @@ button:active{transform:scale(.98)}
   <div id="s0" class="loader"><div class="spin"></div><div style="color:#475569;font-weight:600">Загрузка...</div></div>
   <div id="s1" class="hidden">
     <h2>✨ Приборка</h2>
-    <input type="text" id="un" placeholder="Ваше имя" oninput="chk()">
-    <input type="password" id="up" class="hidden" placeholder="Пароль">
-    <button onclick="login()">Продолжить</button>
-    <span class="v-lnk" onclick="tLog(1)">Версия 2.1 • Обновления</span>
+    <input type="text" id="un" placeholder="Ваше имя">
+    <input type="password" id="up" placeholder="Пароль (придумайте или введите свой)">
+    <button id="l-btn" onclick="login()">Продолжить</button>
+    <span class="v-lnk" onclick="tLog(1)">Версия 2.2 • Обновления</span>
   </div>
   <div id="s2" class="hidden">
     <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span>Привет, <b id="cn"></b>!</span><a href="#" onclick="logout()" style="color:#ef4444;text-decoration:none;font-weight:600">Выйти</a></div>
@@ -82,6 +82,7 @@ button:active{transform:scale(.98)}
 <div id="l-mod" class="modal hidden" onclick="if(event.target===this)tLog(0)">
   <div class="m-cnt">
     <h3>Журнал обновлений</h3>
+    <p style="font-size:14px"><b>v2.2:</b> Регистрация и вход по личному паролю для каждого пользователя.</p>
     <p style="font-size:14px"><b>v2.1:</b> Новый стиль и удаление аккаунтов.</p>
     <p style="font-size:14px"><b>v2.0:</b> Загрузка и кнопка тех. работ.</p>
     <button onclick="tLog(0)" style="background:#64748b;box-shadow:none">Закрыть</button>
@@ -104,15 +105,29 @@ function updateMaintUI(){
 }
 async function toggleMaint(){const b=document.getElementById('m-btn');b.disabled=true;try{await fetch(MAINT+'.json',{method:'PUT',body:JSON.stringify(!isMaint)});isMaint=!isMaint;updateMaintUI()}catch(e){}b.disabled=false}
 function tLog(s){document.getElementById('l-mod').classList.toggle('hidden',!s)}
-function chk(){const v=document.getElementById('un').value.trim().toLowerCase();document.getElementById('up').classList.toggle('hidden',v!=='дима'&&v!=='dima')}
-function login(){
-  const n=document.getElementById('un').value.trim(),p=document.getElementById('up').value;if(!n)return alert('Введите имя!');
-  if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){if(p!=='DIMAPOP')return alert('Неверный пароль!');localStorage.setItem('clean_user','__ADMIN__');openAdmin()}
-  else{localStorage.setItem('clean_user',n);regUser(n);openClient(n)}
+async function login(){
+  const n=document.getElementById('un').value.trim(),p=document.getElementById('up').value.trim();
+  if(!n)return alert('Введите имя!');if(!p)return alert('Введите или придумайте пароль!');
+  if(n.toLowerCase()==='дима'||n.toLowerCase()==='dima'){
+    if(p!=='DIMAPOP')return alert('Неверный пароль админа!');
+    localStorage.setItem('clean_user','__ADMIN__');openAdmin();return;
+  }
+  const btn=document.getElementById('l-btn');btn.disabled=true;btn.textContent='Вход...';
+  const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');
+  try{
+    const r=await fetch(`${USERS}/${k}.json`),uData=await r.json();
+    if(uData&&uData.pass){
+      if(uData.pass!==p){btn.disabled=false;btn.textContent='Продолжить';return alert('Неверный пароль для этого имени!')}
+      await fetch(`${USERS}/${k}/last.json`,{method:'PUT',body:JSON.stringify(Date.now())});
+    }else{
+      await fetch(`${USERS}/${k}.json`,{method:'PUT',body:JSON.stringify({name:n,pass:p,last:Date.now()})});
+    }
+    localStorage.setItem('clean_user',n);openClient(n);
+  }catch(e){alert('Ошибка сети!')}
+  btn.disabled=false;btn.textContent='Продолжить';
 }
-function regUser(n){const k=n.toLowerCase().replace(/[.#$\[\]]/g,'_');fetch(`${USERS}/${k}.json`,{method:'PUT',body:JSON.stringify({name:n,last:Date.now()})}).catch(()=>{})}
 function openAdmin(){document.getElementById('s1').classList.add('hidden');document.getElementById('s3').classList.remove('hidden');reqN(0,false);load();loadUsers();checkMaint();setInterval(()=>{load();loadUsers()},4000)}
-function openClient(n){user=n;regUser(n);document.getElementById('cn').textContent=user;document.getElementById('p-top').textContent=PARENT_TOPIC;document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');updateMaintUI();reqN(0,true);loadMyOrders();setInterval(()=>{loadMyOrders();checkMaint()},4000)}
+function openClient(n){user=n;document.getElementById('cn').textContent=user;document.getElementById('p-top').textContent=PARENT_TOPIC;document.getElementById('s1').classList.add('hidden');document.getElementById('s2').classList.remove('hidden');updateMaintUI();reqN(0,true);loadMyOrders();setInterval(()=>{loadMyOrders();checkMaint()},4000)}
 function logout(){localStorage.removeItem('clean_user');location.reload()}
 function reqN(m,isP){
   const top=isP?PARENT_TOPIC:ADMIN_TOPIC,t=document.getElementById('nb');
@@ -151,7 +166,7 @@ async function loadUsers(){
     keys.forEach(k=>{const chip=document.createElement('span');chip.className='u-chip';chip.textContent=d[k].name;const btn=document.createElement('button');btn.className='u-del';btn.textContent='✕';btn.onclick=()=>delUser(k,d[k].name);chip.appendChild(btn);el.appendChild(chip)});
   }catch(e){}
 }
-async function delUser(k,name){if(confirm(`Удалить «${name}»?`)){await fetch(`${USERS}/${k}.json`,{method:'DELETE'});await fetch(`${USED}/${k}_new.json`,{method:'DELETE'}).catch(()=>{});await fetch(`${USED}/${k}_seckrest.json`,{method:'DELETE'}).catch(()=>{});loadUsers()}}
+async function delUser(k,name){if(confirm(`Удалить «${name}» и сбросить пароль?`)){await fetch(`${USERS}/${k}.json`,{method:'DELETE'});await fetch(`${USED}/${k}_new.json`,{method:'DELETE'}).catch(()=>{});await fetch(`${USED}/${k}_seckrest.json`,{method:'DELETE'}).catch(()=>{});loadUsers()}}
 async function loadMyOrders(){
   try{
     const r=await fetch(DB+'.json'),d=await r.json(),box=document.getElementById('my-ord');box.innerHTML='';
